@@ -4,3 +4,5 @@
 
 - index.html — план
 - plan-kvartiry.pdf — горизонтальный PDF A3
+
+- Кухня в 3D (два варианта): https://florise-web.github.io/plan-kvartiry-site/kuhnya/

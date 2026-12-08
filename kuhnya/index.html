@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кухня в 3D</title>
+<meta name="claude:search" content="Интерактивная 3D-модель угловой кухни с полуостровом: модули, техника, шкафы до потолка и фигура для масштаба. Модель можно вращать, смотреть сверху и спереди, менять высоту потолка и выдвигать стол на колёсах. Похоже на изометрию в мебельном конструкторе.">
+<style>
+/* VOICE: спокойный, как лист из мебельного проекта
+   IDEA: изометрия кухни на миллиметровке, рядом спецификация модулей
+   PICTURE: сама 3D-кухня, крутится мышью/пальцем
+   COLOUR/TYPE: тёплая бумага, дуб, графит; Manrope + JetBrains Mono для размеров
+   LAYOUT: заголовок, большая модель, под ней кнопки, справа/ниже список модулей */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#191714);--card:light-dark(#fffdf8,#24211d);--ink:light-dark(#1f1c18,#efe9df);--mute:light-dark(#6d665c,#a79f92);--line:light-dark(#e3ddd1,#3a352e);--acc:#c8743a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:clamp(380px,62vh,640px);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+ background-color:light-dark(#fbf9f4,#1e1c18);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;right:10px;top:10px;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;color:var(--mute)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button{font:600 15px Manrope,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.vsw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.vsw button{flex:1 1 240px}
+.ceil{display:flex;align-items:center;gap:8px;font-size:15px;padding:0 6px}
+.ceil input{width:130px;accent-color:var(--acc)}
+</style>
+<div class="wrap">
+<h1 id="h1">Кухня 187 × 200: вариант 1, холодильник в кухне</h1>
+<p class="lead">Как на референсе: ореховые фасады, столешница из того же дерева, у полуострова боковины до пола, белый фартук. Столешница на высоте 85 см под рост 160. Шкафы до потолка, духовка, микроволновка и посудомойка в пенале. Размеры в сантиметрах, взяты с твоего плана. Это эскиз для обсуждения, а не чертёж для цеха.</p>
+<div class="grid">
+<div>
+ <div class="vsw" role="group" aria-label="Вариант"><button data-var="1" aria-pressed="true">Вариант 1: холодильник в кухне</button><button data-var="2" aria-pressed="false">Вариант 2: холодильник у дивана</button></div>
+ <div class="fig" id="fig"><div class="load" id="load">Загружаю 3D…</div><span class="hint">крути мышью или пальцем · колесо — зум</span></div>
+ <div class="bar" role="group" aria-label="Вид">
+  <button data-v="iso" aria-pressed="true">Изометрия</button>
+  <button data-v="top" aria-pressed="false">Сверху</button>
+  <button data-v="front" aria-pressed="false">Из гостиной</button>
+  <button id="bTable" aria-pressed="false">Стол выдвинут</button>
+  <button id="bUp" aria-pressed="true">Верхние шкафы</button>
+  <button id="bLbl" aria-pressed="true">Номера</button>
+  <label class="ceil">Потолок <input id="ceil" type="range" min="240" max="300" step="1" value="270"><b class="mono" id="ceilV">270</b></label>
+ </div>
+</div>
+<style>
+.spec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.spec h2{font-size:19px;margin:0 0 10px}
+.spec ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.spec li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.4}
+.spec .n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:600 13px Manrope,sans-serif}
+.spec b{display:block}.spec small{color:var(--mute);font-size:13px}
+.note{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.note p{margin:0 0 8px}
+</style>
+<aside class="spec">
+<h2>Модули</h2>
+<ol id="list"></ol>
+<div class="note" id="noteA">
+<p><b style="color:var(--ink)">Высоты:</b> цоколь 10, корпус 72, столешница 3 → <span class="mono">85</span>. Низ верхних шкафов <span class="mono">135</span>, деление на антресоль <span class="mono">205</span>, дальше до потолка.</p>
+<p><b style="color:var(--ink)">Влезает в 187:</b> пенал 60 + холодильник 60 + угол 67 = 187 ровно. Вдоль левой стены угол 60 + мойка 45 + варочная 45 = 150, дальше полуостров 50 до границы 200. Проход 85 см.</p><p><b style="color:var(--ink)">Где работать:</b> главная рабочая поверхность — полуостров, 90 см прямо между мойкой и варочной. Цепочка: помыла → режешь на полуострове → варочная.</p><p><b style="color:var(--ink)">Стол-тумба:</b> закрыт — шкафчики открываются из кухни. Выдвинут — за ним сидят со стороны гостиной и с торцов, а дверцы смотрят на полуостров и до них не добраться. Стол 78 немного выше обычного (75): подойдут стулья с сиденьем 48–50.</p><p><b style="color:var(--ink)">Посудомойка в пенале</b> рядом со стояком канализации в шахте, слив короткий. Но до мойки около 1,5 м, тарелки носить через кухню.</p><p>Решётка вентиляции на шахте (h 240) приходится на верх пенала: там нужна решётка во фасаде или вырез сзади.</p>
+<p>Высоту потолка я не знаю. Поставь ползунком свою, и шкафы подстроятся.</p>
+</div>
+<div class="note" id="noteB" hidden>
+<p><b style="color:var(--ink)">Высоты:</b> цоколь 10, корпус 72, столешница 3 → <span class="mono">85</span>. Низ верхних шкафов <span class="mono">135</span>, деление на антресоль <span class="mono">205</span>, дальше до потолка.</p>
+<p><b style="color:var(--ink)">Проход:</b> полуостров укорочен до 120, и между его торцом и холодильником теперь 98 см — как от коридора. Узких мест нет.</p><p><b style="color:var(--ink)">Цена:</b> рабочая часть полуострова со стороны кухни 60 см вместо 90, а стол 116 вместо 146. Зато рядом с пеналом есть тумба 60 с ящиками.</p><p><b style="color:var(--ink)">Стена спальни:</b> холодильник 60 + шкаф 25 + диван 155 = 240 из 415, начиная с 175 см от шахты.</p><p><b style="color:var(--ink)">Где работать:</b> тумба 60 у пенала (на месте холодильника) и полуостров 90 между мойкой и варочной.</p><p><b style="color:var(--ink)">Стол-тумба:</b> закрыт — шкафчики открываются из кухни. Выдвинут — за ним сидят со стороны гостиной и с торцов, а дверцы смотрят на полуостров и до них не добраться. Стол 78 немного выше обычного (75): подойдут стулья с сиденьем 48–50.</p><p><b style="color:var(--ink)">Посудомойка в пенале</b> рядом со стояком канализации в шахте, слив короткий. Но до мойки около 1,5 м, тарелки носить через кухню.</p><p>Решётка вентиляции на шахте (h 240) приходится на верх пенала: там нужна решётка во фасаде или вырез сзади.</p>
+<p>Высоту потолка я не знаю. Поставь ползунком свою, и шкафы подстроятся.</p>
+</div>
+</aside>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const MODS_A=[
+ ['Пенал 60 до потолка','снизу посудомойка 45 (поднята на цоколь), духовка на уровне груди 94–153, над ней микроволновка, сверху шкаф и антресоль'],
+ ['Холодильник 60','между пеналом и углом, сверху антресоль'],
+ ['Угол 67: гараж для техники','на столешнице шкафчик с поднимающейся шторкой и розетками: чайник, кофемашина, тостер всегда подключены, столешница свободна. Внизу «волшебный уголок» — выезжает через тумбу под мойкой'],
+ ['Тумба под мойку 45','у левой стены, прямо у выводов воды застройщика; внутри уходит в угол: фильтр, ведро, химия'],
+ ['Варочная 45 + ящики','2 конфорки вдоль стены, под ней 3 ящика: кастрюли, сковородки'],
+ ['Вытяжка 45 в шкафу','низ на 150, короб по верху стены в шахту'],
+ ['Верхние шкафы до потолка','нижний ярус до 205, выше антресоли'],
+ ['Сушилка над мойкой','на левой стене'],
+ ['Полуостров 150×50 «гараж»','столешница на 85 и две боковины до пола, внизу пусто: там живёт стол'],
+ ['Стол-тумба на колёсах 146×48','как на видео: со стороны кухни три дверцы и полка, со стороны гостиной место для коленей; столешница на 78, выезжает в гостиную целиком']
+];
+const MODS_B=[
+ ['Пенал 60 до потолка','снизу посудомойка 45, духовка на уровне груди, над ней микроволновка, сверху шкаф и антресоль'],
+ ['Холодильник у дивана','на стене со спальней, дверь открывается в сторону кухни; нужна новая розетка'],
+ ['Угол 67: гараж для техники','шторка вверх, розетки внутри: чайник, кофемашина, тостер. Внизу «волшебный уголок» через тумбу под мойкой'],
+ ['Тумба под мойку 45','у левой стены, у выводов воды'],
+ ['Варочная 45 + ящики','2 конфорки, под ней 3 ящика'],
+ ['Вытяжка 45 в шкафу','низ на 150, короб в шахту'],
+ ['Верхние шкафы до потолка','теперь сплошной ряд по стене шахты: нижний ярус до 205, выше антресоли'],
+ ['Сушилка над мойкой','на левой стене'],
+ ['Полуостров 120×50 «гараж»','укорочен на 30 см, чтобы у холодильника был проход 98; столешница 85 и боковины до пола'],
+ ['Стол-тумба на колёсах 116×48','со стороны кухни дверцы, со стороны гостиной место для коленей; 2 человека с длинной стороны + 1–2 с торцов'],
+ ['Тумба 60 с ящиками — рабочее место','на месте холодильника: 60 см нормальной столешницы рядом с пеналом, ящики для приборов и посуды'],
+ ['Высокий шкаф 25 у холодильника','как на картинке: деревянная колонна, швабра, пылесос или узкие полки']
+];
+let MODS=MODS_A;
+const renderList=()=>document.getElementById('list').innerHTML=MODS.map((m,i)=>`<li><span class="n">${i+1}</span><span><b>${m[0]}</b><small>${m[1]}</small></span></li>`).join('');
+renderList();
+
+const fig=document.getElementById('fig');
+if(!window.THREE){document.getElementById('load').textContent='Не загрузилась библиотека 3D. Обнови страницу.'}
+else{
+document.getElementById('load').remove();
+const T=THREE;
+const R=new T.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+fig.prepend(R.domElement);
+const S=new T.Scene();
+const cam=new T.PerspectiveCamera(32,1,1,5000);
+const ctl=new T.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.target.set(95,110,95);
+S.add(new T.HemisphereLight(0xfffaf0,0x9c917f,.7));
+const sun=new T.DirectionalLight(0xffffff,.6);sun.position.set(380,520,460);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-300,right:300,top:300,bottom:-300,near:10,far:1500});S.add(sun);
+
+const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o));
+const mat={wall:M(0xf1ede5),floor:M(0xe6dccb),body:M(0x5e3c29,{roughness:.6}),front:M(0x6a4330,{roughness:.55}),top:M(0x7b5034,{roughness:.5}),tile:M(0xf7f6f2,{roughness:.3}),
+ plinth:M(0x3a2c22),steel:M(0xc9ccd0,{metalness:.5,roughness:.35}),black:M(0x1c1c1e,{roughness:.2}),edge:new T.LineBasicMaterial({color:0x6b5a45,transparent:true,opacity:.55}),
+ wheat:M(0xc59a63),chair:M(0x5f6b5b),ppl:M(0xb9bdc2,{transparent:true,opacity:.75})};
+
+let G,state={table:false,up:true,lbl:true,ceil:270,v:1};
+// box by ranges: x0..x1, y0..y1, z0..z1 (cm)
+function box(x0,x1,y0,y1,z0,z1,m,par,edge=true){
+ const g=new T.BoxGeometry(x1-x0,y1-y0,z1-z0),o=new T.Mesh(g,m);
+ o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);o.castShadow=o.receiveShadow=true;par.add(o);
+ if(edge){const e=new T.LineSegments(new T.EdgesGeometry(g),mat.edge);e.position.copy(o.position);par.add(e)}
+ return o}
+function handleH(x,y,z,len,par,vertical=false,axis='z'){ // little dark bar on a front
+ const w=vertical?1.2:len,h=vertical?len:1.2;
+ if(axis==='z')box(x-w/2,x+w/2,y-h/2,y+h/2,z,z+1.5,mat.black,par,false);
+ else box(x,x+1.5,y-h/2,y+h/2,z-w/2,z+w/2,mat.black,par,false)}
+function label(n,x,y,z,par){
+ const c=document.createElement('canvas');c.width=c.height=128;const k=c.getContext('2d');
+ k.fillStyle='#c8743a';k.beginPath();k.arc(64,64,56,0,7);k.fill();k.fillStyle='#fff';k.font='600 64px Manrope,sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(n,64,68);
+ const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));s.scale.set(14,14,1);s.position.set(x,y,z);s.renderOrder=9;s.userData.lbl=1;par.add(s)}
+function text(t,x,y,z,par){
+ const c=document.createElement('canvas');c.width=256;c.height=64;const k=c.getContext('2d');
+ k.fillStyle='rgba(255,253,248,.92)';k.fillRect(0,8,256,48);k.fillStyle='#1f1c18';k.font='500 34px "JetBrains Mono",monospace';k.textAlign='center';k.textBaseline='middle';k.fillText(t,128,33);
+ const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));s.scale.set(36,9,1);s.position.set(x,y,z);s.renderOrder=9;s.userData.lbl=1;par.add(s)}
+
+function buildA(){
+ if(G)S.remove(G);G=new T.Group();S.add(G);
+ const C=state.ceil,PL=10,TOP=85,UB=135,SPLIT=205,KW=187,KD=200,D=32;
+ // room 285x415
+ box(-10,295,-2,0,-10,425,mat.floor,G,false);
+ box(-10,KW,0,C,-10,0,mat.wall,G,false);
+ box(-10,0,0,C,0,425,mat.wall,G,false);
+ box(KW,KW+8,0,C,-10,40,mat.wall,G,false);
+ for(const [x0,x1,z0,z1] of [[0,KW,KD,KD+.8],[KW,KW+.8,0,KD]])box(x0,x1,0,.3,z0,z1,mat.black,G,false);
+ text('187',KW/2,1,KD+14,G);text('200',KW+18,1,KD/2,G);
+ // ---- back wall, from the corridor: column 60, fridge 60, worktop 67 ----
+ // 1 tall column: dishwasher raised, oven at chest height, microwave
+ const cx=127;
+ box(cx,KW,0,PL,0,55,mat.plinth,G);box(cx,KW,PL,C,0,60,mat.body,G);
+ box(cx+.5,KW-.5,PL+.5,92,60,61.8,mat.front,G);handleH(cx+30,86,61.8,24,G);
+ box(cx+2,KW-2,94,153,60,61.5,mat.black,G);box(cx+8,KW-8,147,148.5,61.5,64,mat.steel,G,false);
+ box(cx+2,KW-2,155,193,60,61.5,mat.black,G);
+ box(cx+.5,KW-.5,195,SPLIT-.5,60,61.8,mat.front,G);box(cx+.5,KW-.5,SPLIT+.5,C-6,60,61.8,mat.front,G);box(cx+2,KW-2,C-5,C-1.5,60,61,mat.black,G,false);
+ label(1,cx+30,120,72,G);
+ // 2 fridge
+ box(67,127,0,200,0,65,mat.steel,G);box(69,70.5,80,170,65,66.5,mat.black,G,false);label(2,97,120,72,G);
+ // 3 worktop corner 67 (blind corner below, reached from the sink cabinet)
+ box(0,67,0,PL,0,55,mat.plinth,G);box(0,67,PL,82,0,60,mat.body,G);box(60,67,PL+1,81,60,61.8,mat.front,G);
+ box(0,67,82,TOP,0,62,mat.top,G);
+ // appliance garage on the corner worktop: roll-up front, sockets inside
+ box(0,67,TOP,TOP+44,0,36,mat.body,G);
+ box(1,66,TOP+22,TOP+43,36,37.6,mat.front,G);for(let y=TOP+24;y<TOP+43;y+=3)box(1,66,y,y+.4,37.6,38,mat.black,G,false);
+ const ket=new T.Mesh(new T.CylinderGeometry(7,8,22,18),mat.steel);ket.position.set(14,TOP+11,20);G.add(ket);
+ box(28,50,TOP,TOP+20,6,32,mat.black,G,false);box(53,64,TOP,TOP+12,8,30,mat.steel,G,false);
+ for(const x of [10,22,40])box(x,x+7,TOP+30,TOP+37,0,.8,mat.tile,G,false);
+ label(3,40,TOP+52,40,G);
+ // ---- left wall: sink 45, hob 45 ----
+ // 4 sink cabinet (L-shaped inside, goes into the corner)
+ box(0,55,0,PL,60,150,mat.plinth,G);box(0,60,PL,82,60,105,mat.body,G);
+ box(60,61.8,PL+1,81,60.5,104.5,mat.front,G);handleH(61.8,76,82,18,G,false,'x');
+ box(0,62,82,TOP,62,150,mat.top,G);
+ box(9,51,80,85.3,63,102,mat.steel,G,false);box(3,6,85,112,80,83,mat.steel,G,false);box(3,20,110,112.5,80.5,82.5,mat.steel,G,false);
+ label(4,70,45,82,G);
+ // 5 hob + drawers
+ box(0,60,PL,82,105,150,mat.body,G);
+ for(const [y0,y1] of [[PL+1,38],[39,60],[61,81]]){box(60,61.8,y0,y1,105.5,149.5,mat.front,G);handleH(61.8,y1-5,127.5,20,G,false,'x')}
+ box(6,54,TOP,TOP+.6,108,147,mat.black,G,false);
+ for(const z of [118,137]){const r=new T.Mesh(new T.TorusGeometry(7,.5,6,28),mat.steel);r.rotation.x=Math.PI/2;r.position.set(30,TOP+.7,z);G.add(r)}
+ label(5,70,45,127,G);
+ // 9 peninsula = "garage": worktop + waterfall ends, open below
+ box(-1,1,0,TOP,149,201,mat.top,G);box(150,152,0,TOP,149,201,mat.top,G);
+ box(-1,152,82,TOP,149,201,mat.top,G);box(1,150,79,82,149,151,mat.top,G,false);
+ label(9,151,60,175,G);
+ // 10 mobile table-block 146x48: cabinets 26 deep on the kitchen side, knee space on the living side
+ const zb=state.table?206:151.5, x0=3,x1=147, TT=78;
+ box(x0,x1,TT-3,TT,zb,zb+48,mat.top,G);                       // table top
+ box(x0,x0+1.8,4,TT-3,zb,zb+48,mat.front,G);box(x1-1.8,x1,4,TT-3,zb,zb+48,mat.front,G); // ends
+ box(x0+1.8,x1-1.8,4,5.8,zb+1.8,zb+26,mat.body,G,false);      // bottom
+ box(x0+1.8,x1-1.8,4,TT-3,zb+26,zb+27.6,mat.body,G,false);    // back of cabinets = knee wall
+ box(x0+1.8,x1-1.8,40,41.6,zb+2,zb+26,mat.body,G,false);      // shelf
+ const dw=(x1-x0)/3;
+ for(let i=0;i<3;i++){const a=x0+i*dw+.4,b=x0+(i+1)*dw-.4;box(a,b,4.5,TT-3.5,zb-1.8,zb,mat.front,G);handleH((a+b)/2,TT-9,zb-1.8,14,G)}
+ for(const [x,z] of [[8,zb+5],[142,zb+5],[8,zb+43],[142,zb+43]]){const w=new T.Mesh(new T.CylinderGeometry(2,2,2,12),mat.black);w.rotation.z=Math.PI/2;w.position.set(x,2,z);G.add(w)}
+ label(10,75,TT+12,zb+24,G);
+ if(state.table){for(const x of [25,80]){box(x,x+42,44,46,262,304,mat.chair,G);box(x,x+42,46,88,304,306,mat.chair,G);for(const xx of [x+2,x+38])box(xx,xx+2,0,44,264,266,mat.chair,G,false)}}
+ // sofa 160 by the window along the bedroom wall
+ box(195,285,0,42,255,415,mat.chair,G);box(267,285,42,85,255,415,mat.chair,G);text('диван 160',240,95,335,G);
+ // backsplash
+ box(0,67,TOP,UB,-0.5,0,mat.tile,G,false);box(-0.5,0,TOP,UB,0,150,mat.tile,G,false);
+ // ---- uppers to the ceiling ----
+ const up=new T.Group();up.visible=state.up;G.add(up);
+ // over the corner worktop (back wall)
+ box(0,67,UB,SPLIT,0,D,mat.body,up);box(0,67,SPLIT,C,0,D,mat.body,up);
+ box(D,66.5,UB+.5,SPLIT-.5,D,D+1.8,mat.front,up);box(.5,66.5,SPLIT+.5,C-.5,D,D+1.8,mat.front,up);
+ // over the sink: dish dryer
+ box(0,D,UB,SPLIT,D,105,mat.body,up);box(0,D,SPLIT,C,D,150,mat.body,up);
+ box(D,D+1.8,UB+.5,SPLIT-.5,D+1,104.5,mat.front,up);box(D,D+1.8,SPLIT+.5,C-.5,D+1,149.5,mat.front,up);
+ box(D+1.8,D+3.3,UB+5.4,UB+6.6,60,90,mat.black,up,false);
+ // over the hob: hood + cabinet
+ box(0,D,156,SPLIT,105,150,mat.body,up);
+ box(0,D+4,150,156,106,149,mat.black,up);box(D,D+1.8,156.5,SPLIT-.5,105.5,149.5,mat.front,up);
+ // over the fridge
+ box(67,127,202,C,0,60,mat.body,up);box(67.5,126.5,202.5,C-.5,60,61.8,mat.front,up);
+ box(D-4,D-1,UB-.6,UB,D+2,148,M(0xfff3c4,{emissive:0xffe9a0,emissiveIntensity:.6}),up,false);
+ label(6,D+10,153,127,up);label(7,35,SPLIT+28,D+10,up);label(8,D+8,UB+30,82,up);
+ // person 160
+ const P=new T.Group();P.position.set(150,0,118);G.add(P);
+ const leg=new T.CylinderGeometry(5,4.5,76,12);for(const dx of [-6,6]){const l=new T.Mesh(leg,mat.ppl);l.position.set(dx,38,0);P.add(l)}
+ const tor=new T.Mesh(new T.CylinderGeometry(15,12,56,14),mat.ppl);tor.position.y=104;P.add(tor);
+ const hd=new T.Mesh(new T.SphereGeometry(11,18,14),mat.ppl);hd.position.y=149;P.add(hd);
+ text('рост 160',150,172,118,G);
+ text('85',-2,TOP,262,G);text('135',-2,UB,262,G);text('205',-2,SPLIT,262,G);text(String(C),-2,C-6,262,G);
+ for(const y of [TOP,UB,SPLIT])box(-1,0,y-.3,y+.3,232,245,mat.black,G,false);
+ G.traverse(o=>{if(o.userData.lbl)o.visible=state.lbl});
+}
+
+
+function buildB(){
+ if(G)S.remove(G);G=new T.Group();S.add(G);
+ const C=state.ceil,PL=10,TOP=85,UB=135,SPLIT=205,KW=187,KD=200,D=32;
+ // room 285x415
+ box(-10,295,-2,0,-10,425,mat.floor,G,false);
+ box(-10,KW,0,C,-10,0,mat.wall,G,false);
+ box(-10,0,0,C,0,425,mat.wall,G,false);
+ box(KW,KW+8,0,C,-10,40,mat.wall,G,false);
+ for(const [x0,x1,z0,z1] of [[0,KW,KD,KD+.8],[KW,KW+.8,0,KD]])box(x0,x1,0,.3,z0,z1,mat.black,G,false);
+ text('187',KW/2,1,KD+14,G);box(122,220,0,.3,187.5,188.5,mat.black,G,false);text('200',KW+18,1,KD/2,G);
+ // ---- back wall, from the corridor: column 60, fridge 60, worktop 67 ----
+ // 1 tall column: dishwasher raised, oven at chest height, microwave
+ const cx=127;
+ box(cx,KW,0,PL,0,55,mat.plinth,G);box(cx,KW,PL,C,0,60,mat.body,G);
+ box(cx+.5,KW-.5,PL+.5,92,60,61.8,mat.front,G);handleH(cx+30,86,61.8,24,G);
+ box(cx+2,KW-2,94,153,60,61.5,mat.black,G);box(cx+8,KW-8,147,148.5,61.5,64,mat.steel,G,false);
+ box(cx+2,KW-2,155,193,60,61.5,mat.black,G);
+ box(cx+.5,KW-.5,195,SPLIT-.5,60,61.8,mat.front,G);box(cx+.5,KW-.5,SPLIT+.5,C-6,60,61.8,mat.front,G);box(cx+2,KW-2,C-5,C-1.5,60,61,mat.black,G,false);
+ label(1,cx+30,120,72,G);
+ // 2 fridge
+ // 11 work base 60 with drawers (where the fridge was)
+ box(67,127,0,PL,0,55,mat.plinth,G);box(67,127,PL,82,0,60,mat.body,G);
+ for(const [y0,y1] of [[PL+1,38],[39,60],[61,81]]){box(67.5,126.5,y0,y1,60,61.8,mat.front,G);handleH(97,y1-5,61.8,22,G)}
+ box(67,127,82,TOP,0,62,mat.top,G);label(11,97,45,70,G);
+ // 2 fridge moved to the living-room wall, door faces the kitchen; 12 tall cabinet 25 beside it
+ box(220,285,0,200,175,235,mat.steel,G);box(218.5,220,80,170,229,230.5,mat.black,G,false);label(2,214,120,205,G);
+ box(225,285,0,225,235,260,mat.front,G);box(222.5,225,90,150,240,241.5,mat.black,G,false);label(12,218,170,248,G);
+ box(285,287,0,30,0,415,mat.wall,G,false);
+ // 3 worktop corner 67 (blind corner below, reached from the sink cabinet)
+ box(0,67,0,PL,0,55,mat.plinth,G);box(0,67,PL,82,0,60,mat.body,G);box(60,67,PL+1,81,60,61.8,mat.front,G);
+ box(0,67,82,TOP,0,62,mat.top,G);
+ // appliance garage on the corner worktop: roll-up front, sockets inside
+ box(0,67,TOP,TOP+44,0,36,mat.body,G);
+ box(1,66,TOP+22,TOP+43,36,37.6,mat.front,G);for(let y=TOP+24;y<TOP+43;y+=3)box(1,66,y,y+.4,37.6,38,mat.black,G,false);
+ const ket=new T.Mesh(new T.CylinderGeometry(7,8,22,18),mat.steel);ket.position.set(14,TOP+11,20);G.add(ket);
+ box(28,50,TOP,TOP+20,6,32,mat.black,G,false);box(53,64,TOP,TOP+12,8,30,mat.steel,G,false);
+ for(const x of [10,22,40])box(x,x+7,TOP+30,TOP+37,0,.8,mat.tile,G,false);
+ label(3,40,TOP+52,40,G);
+ // ---- left wall: sink 45, hob 45 ----
+ // 4 sink cabinet (L-shaped inside, goes into the corner)
+ box(0,55,0,PL,60,150,mat.plinth,G);box(0,60,PL,82,60,105,mat.body,G);
+ box(60,61.8,PL+1,81,60.5,104.5,mat.front,G);handleH(61.8,76,82,18,G,false,'x');
+ box(0,62,82,TOP,62,150,mat.top,G);
+ box(9,51,80,85.3,63,102,mat.steel,G,false);box(3,6,85,112,80,83,mat.steel,G,false);box(3,20,110,112.5,80.5,82.5,mat.steel,G,false);
+ label(4,70,45,82,G);
+ // 5 hob + drawers
+ box(0,60,PL,82,105,150,mat.body,G);
+ for(const [y0,y1] of [[PL+1,38],[39,60],[61,81]]){box(60,61.8,y0,y1,105.5,149.5,mat.front,G);handleH(61.8,y1-5,127.5,20,G,false,'x')}
+ box(6,54,TOP,TOP+.6,108,147,mat.black,G,false);
+ for(const z of [118,137]){const r=new T.Mesh(new T.TorusGeometry(7,.5,6,28),mat.steel);r.rotation.x=Math.PI/2;r.position.set(30,TOP+.7,z);G.add(r)}
+ label(5,70,45,127,G);
+ // 9 peninsula = "garage": worktop + waterfall ends, open below
+ box(-1,1,0,TOP,149,201,mat.top,G);box(120,122,0,TOP,149,201,mat.top,G);
+ box(-1,122,82,TOP,149,201,mat.top,G);box(1,120,79,82,149,151,mat.top,G,false);
+ label(9,121,60,175,G);
+ // 10 mobile table-block 146x48: cabinets 26 deep on the kitchen side, knee space on the living side
+ const zb=state.table?206:151.5, x0=3,x1=117, TT=78;
+ box(x0,x1,TT-3,TT,zb,zb+48,mat.top,G);                       // table top
+ box(x0,x0+1.8,4,TT-3,zb,zb+48,mat.front,G);box(x1-1.8,x1,4,TT-3,zb,zb+48,mat.front,G); // ends
+ box(x0+1.8,x1-1.8,4,5.8,zb+1.8,zb+26,mat.body,G,false);      // bottom
+ box(x0+1.8,x1-1.8,4,TT-3,zb+26,zb+27.6,mat.body,G,false);    // back of cabinets = knee wall
+ box(x0+1.8,x1-1.8,40,41.6,zb+2,zb+26,mat.body,G,false);      // shelf
+ const dw=(x1-x0)/3;
+ for(let i=0;i<3;i++){const a=x0+i*dw+.4,b=x0+(i+1)*dw-.4;box(a,b,4.5,TT-3.5,zb-1.8,zb,mat.front,G);handleH((a+b)/2,TT-9,zb-1.8,14,G)}
+ for(const [x,z] of [[8,zb+5],[112,zb+5],[8,zb+43],[112,zb+43]]){const w=new T.Mesh(new T.CylinderGeometry(2,2,2,12),mat.black);w.rotation.z=Math.PI/2;w.position.set(x,2,z);G.add(w)}
+ label(10,60,TT+12,zb+24,G);
+ if(state.table){for(const x of [12,64]){box(x,x+42,44,46,262,304,mat.chair,G);box(x,x+42,46,88,304,306,mat.chair,G);for(const xx of [x+2,x+38])box(xx,xx+2,0,44,264,266,mat.chair,G,false)}}
+ // sofa 160 by the window along the bedroom wall
+ box(195,285,0,42,262,415,mat.chair,G);box(267,285,42,85,262,415,mat.chair,G);text('диван 155',240,95,338,G);
+ text('проход 98',236,4,90,G);text('проход 98',171,4,188,G);
+ // backsplash
+ box(0,127,TOP,UB,-0.5,0,mat.tile,G,false);box(-0.5,0,TOP,UB,0,150,mat.tile,G,false);
+ // ---- uppers to the ceiling ----
+ const up=new T.Group();up.visible=state.up;G.add(up);
+ // over the corner worktop (back wall)
+ box(0,67,UB,SPLIT,0,D,mat.body,up);box(0,67,SPLIT,C,0,D,mat.body,up);
+ box(D,66.5,UB+.5,SPLIT-.5,D,D+1.8,mat.front,up);box(.5,66.5,SPLIT+.5,C-.5,D,D+1.8,mat.front,up);
+ // over the sink: dish dryer
+ box(0,D,UB,SPLIT,D,105,mat.body,up);box(0,D,SPLIT,C,D,150,mat.body,up);
+ box(D,D+1.8,UB+.5,SPLIT-.5,D+1,104.5,mat.front,up);box(D,D+1.8,SPLIT+.5,C-.5,D+1,149.5,mat.front,up);
+ box(D+1.8,D+3.3,UB+5.4,UB+6.6,60,90,mat.black,up,false);
+ // over the hob: hood + cabinet
+ box(0,D,156,SPLIT,105,150,mat.body,up);
+ box(0,D+4,150,156,106,149,mat.black,up);box(D,D+1.8,156.5,SPLIT-.5,105.5,149.5,mat.front,up);
+ // over the fridge
+ box(67,127,UB,SPLIT,0,D,mat.body,up);box(67,127,SPLIT,C,0,D,mat.body,up);
+ box(67.5,126.5,UB+.5,SPLIT-.5,D,D+1.8,mat.front,up);box(67.5,126.5,SPLIT+.5,C-.5,D,D+1.8,mat.front,up);handleH(97,UB+6,D+1.8,16,up);
+ box(D-4,D-1,UB-.6,UB,D+2,148,M(0xfff3c4,{emissive:0xffe9a0,emissiveIntensity:.6}),up,false);
+ box(2,125,UB-.6,UB,D-4,D-2,M(0xfff3c4,{emissive:0xffe9a0,emissiveIntensity:.6}),up,false);
+ label(6,D+10,153,127,up);label(7,35,SPLIT+28,D+10,up);label(8,D+8,UB+30,82,up);
+ // person 160
+ const P=new T.Group();P.position.set(150,0,118);G.add(P);
+ const leg=new T.CylinderGeometry(5,4.5,76,12);for(const dx of [-6,6]){const l=new T.Mesh(leg,mat.ppl);l.position.set(dx,38,0);P.add(l)}
+ const tor=new T.Mesh(new T.CylinderGeometry(15,12,56,14),mat.ppl);tor.position.y=104;P.add(tor);
+ const hd=new T.Mesh(new T.SphereGeometry(11,18,14),mat.ppl);hd.position.y=149;P.add(hd);
+ text('рост 160',150,172,118,G);
+ text('85',-2,TOP,262,G);text('135',-2,UB,262,G);text('205',-2,SPLIT,262,G);text(String(C),-2,C-6,262,G);
+ for(const y of [TOP,UB,SPLIT])box(-1,0,y-.3,y+.3,232,245,mat.black,G,false);
+ G.traverse(o=>{if(o.userData.lbl)o.visible=state.lbl});
+}
+
+function build(){if(state.v===1)buildA();else buildB()}
+
+const views={iso2:[90,520,640],iso:[470,380,560],top:[100,640,330],front:[100,150,640]};
+function setView(v){const p=views[v];cam.position.set(...p);ctl.target.set(v==='iso2'?140:100,v==='top'?0:95,v==='top'?160:(v==='iso2'?160:110));ctl.update();
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v||(v==='iso2'&&b.dataset.v==='iso')))}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v==='iso'&&state.v===2?'iso2':b.dataset.v)));
+const tog=(id,key)=>{const b=document.getElementById(id);b.addEventListener('click',()=>{state[key]=!state[key];b.setAttribute('aria-pressed',state[key]);build()})};
+document.querySelectorAll('[data-var]').forEach(b=>b.addEventListener('click',()=>{state.v=+b.dataset.var;
+ document.querySelectorAll('[data-var]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ MODS=state.v===1?MODS_A:MODS_B;renderList();document.getElementById('noteA').hidden=state.v!==1;document.getElementById('noteB').hidden=state.v!==2;
+ document.getElementById('h1').textContent=state.v===1?'Кухня 187 × 200: вариант 1, холодильник в кухне':'Кухня 187 × 200: вариант 2, холодильник у дивана';
+ build();setView(state.v===1?'iso':'iso2')}));
+tog('bTable','table');tog('bUp','up');tog('bLbl','lbl');
+const ce=document.getElementById('ceil'),cv=document.getElementById('ceilV');
+ce.addEventListener('input',()=>{state.ceil=+ce.value;cv.textContent=ce.value;build()});
+
+function size(){const w=fig.clientWidth,h=fig.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(fig);
+build();setView('iso');size();
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(S,cam)})();
+}
+}
+</script>
+</body>
+</html>
