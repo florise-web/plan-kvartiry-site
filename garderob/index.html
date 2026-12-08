@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Гардеробная в 3D</title>
-<meta name="claude:search" content="Интерактивная 3D-модель гардеробной 175 на 205 см: двойная и длинная штанги, комод с ящиками, полки, антресоли до потолка, двери-купе. Модель можно вращать, смотреть сверху и из спальни, менять высоту потолка. Похоже на эскиз мебельного проекта.">
+<meta name="claude:search" content="Интерактивная 3D-модель гардеробной 175 на 205 см: штанги, полки и ящики, полки, антресоли до потолка, двери-купе. Модель можно вращать, смотреть сверху и из спальни, менять высоту потолка. Похоже на эскиз мебельного проекта.">
 <style>
 /* VOICE: спокойный, как лист из мебельного проекта
    IDEA: изометрия кухни на миллиметровке, рядом спецификация модулей
@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 </style>
 <div class="wrap">
 <h1>Гардеробная 175 × 205 в 3D</h1>
-<p class="lead">Всё из модулей ЛДСП 16 мм под распил, фасады как в кухне — орех. Высоты под рост 160: верхняя штанга 185, полка 200, выше антресоли до потолка. Размеры с твоего плана, в сантиметрах. Эскиз для обсуждения, а не чертёж для цеха.</p>
+<p class="lead">Всё из модулей ЛДСП 16 мм под распил, фасады как в кухне — орех. Раскладка по твоей схеме. Высоты под рост 160: верхняя штанга 185, полка 200, выше антресоли до потолка. Размеры с твоего плана, в сантиметрах. Эскиз для обсуждения, а не чертёж для цеха.</p>
 <div class="grid">
 <div>
  <div class="fig" id="fig"><div class="load" id="load">Загружаю 3D…</div><span class="hint">крути мышью или пальцем · колесо — зум</span></div>
@@ -69,10 +69,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <h2>Модули</h2>
 <ol id="list"></ol>
 <div class="note">
-<p><b style="color:var(--ink)">Проход внутри:</b> между полками слева и комодом справа 115 см, от штанг до дверей-купе 140 см. Можно стоять и переодеваться.</p>
-<p><b style="color:var(--ink)">Под рост 160:</b> до штанги на 185 дотянешься, но вешать часто неудобно. Удобнее пантограф (опускающаяся штанга) или опустить верхнюю до 175, а нижнюю до 85.</p>
-<p><b style="color:var(--ink)">Не закрыть:</b> щиток и ввод интернета на стене со стороны прихожей и роутер внутри — к ним нужен доступ.</p>
-<p>Высоту потолка я не знаю. Поставь ползунком свою.</p>
+<p><b style="color:var(--ink)">Расстановка твоя, размеры с плана 175 × 205:</b> у верхней стены штанга в углу и полки до потолка, у правой стены штанги, в нижнем левом углу полки.</p>
+<p><b style="color:var(--ink)">Свободно внутри:</b> 80 × 145 см — можно зайти, развернуться и переодеться.</p>
+<p><b style="color:var(--ink)">Проверь:</b> ширину проёма купе в спальню — у тебя на схеме он не на всю стену, я взяла около 75 см.</p>
+<p><b style="color:var(--ink)">Под рост 160:</b> штанга 185 высоковата на каждый день — можно пантограф или опустить до 175 / 85.</p>
 </div>
 </aside>
 </div>
@@ -83,14 +83,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <script>
 {
 const MODS=[
- ['Двойная штанга, секция 100','верхняя на 185 — рубашки, блузки, жакеты; нижняя на 92 — брюки, юбки. Над ней полка на 200'],
- ['Длинная штанга, секция 75','на 170 — платья, пальто, куртки; внизу три полки под обувь'],
- ['Антресоли до потолка','над задней стеной и комодом, с дверцами: чемоданы, одеяла, сезонное'],
- ['Комод-стеллаж 40 × 140 у правой стены','внизу 4 ящика (бельё, носки, мелочи), выше открытые полки для сложенного: свитера, футболки, джинсы'],
- ['Полки 20 у левой стены','от двери из прихожей до спальни: шапки, сумки, ремни; на нижней роутер с розеткой'],
- ['Двери-купе в спальню','на всю ширину 175, зеркальные'],
- ['Дверь из прихожей 70','распашная, открывается в прихожую'],
- ['Подсветка по датчику','лента под полкой 200, включается при открытии']
+ ['Штанга в углу у верхней стены, 45 × 60','штанга идёт вглубь, лучше выдвижная: платья, пальто, длинное. Над ней полка 200'],
+ ['Полки до потолка вдоль верхней стены, 130 × 60','слева 4 ящика (бельё, носки) и полки над ними, справа полки для обуви внизу и для сложенного выше'],
+ ['Антресоли до потолка','над верхней стеной и над штангами справа, с дверцами: чемоданы, одеяла, сезонное'],
+ ['Штанги у правой стены, 60 × 145','двойная: верхняя на 185 — рубашки, блузки; нижняя на 92 — брюки, юбки'],
+ ['Полки до потолка 35 × 40','в нижнем левом углу у двери-купе: сумки, шапки, роутер'],
+ ['Дверь-купе в спальню','около 75 см, зеркальная'],
+ ['Дверь из прихожей 70','на левой стене, открывается в прихожую'],
+ ['Подсветка по датчику','лента под полкой 200']
 ];
 
 document.getElementById('list').innerHTML=MODS.map((m,i)=>`<li><span class="n">${i+1}</span><span><b>${m[0]}</b><small>${m[1]}</small></span></li>`).join('');
@@ -137,66 +137,70 @@ function text(t,x,y,z,par){
 
 function build(){
  if(G)S.remove(G);G=new T.Group();S.add(G);
- const C=state.ceil,W=175,L=205,D=55,PL=8,P=1.6;
- box(-10,W+10,-2,0,-10,L+40,mat.floor,G,false);
+ const C=state.ceil,W=175,L=205,D=60,PL=8,P=1.6,BL=L-40;
+ const DZ0=58,DZ1=128;               // hallway door on the left wall (approx.)
+ const SX0=45,SX1=115,CX0=40;               // sliding door to the bedroom (bottom wall)
+ box(-10,W+10,-2,0,-10,L+60,mat.floor,G,false);
  box(-10,W+10,0,C,-10,0,mat.wall,G,false);
- box(-10,0,0,12,0,58,mat.wall,G,false);box(-10,0,0,12,128,L,mat.wall,G,false);
+ box(-10,0,0,12,0,DZ0,mat.wall,G,false);box(-10,0,0,12,DZ1,L,mat.wall,G,false);
  box(W,W+10,0,12,0,L,mat.wall,G,false);
- box(-9,-1,0,205,58.5,127.5,mat.front,G);box(-1.5,-1,95,105,120,121.5,mat.black,G,false);
- label(7,-4,150,93,G);
- // back wall unit, depth 55
- box(0,W,0,PL,0,D-4,mat.plinth,G);
- box(0,P,PL,200,0,D,mat.body,G);box(100-P/2,100+P/2,PL,200,0,D,mat.body,G);box(W-P,W,PL,200,0,D,mat.body,G);
- box(0,W,PL,PL+P,0,D,mat.body,G,false);
- box(0,W,200-P,200,0,D,mat.body,G);
- const rail=(x0,x1,y)=>{const r=new T.Mesh(new T.CylinderGeometry(1.2,1.2,x1-x0,10),mat.steel);r.rotation.z=Math.PI/2;r.position.set((x0+x1)/2,y,D/2);G.add(r)};
- rail(P,100-P/2,185);rail(P,100-P/2,92);
- label(1,50,140,D+6,G);
- rail(100+P/2,W-P,170);
- for(const y of [24,44,64])box(100+P/2,W-P,y,y+P,6,D-4,mat.body,G,false);
- label(2,138,120,D+6,G);
- box(0,W,200,C,0,D,mat.body,G);
- for(const [x0,x1] of [[0,58],[58,117],[117,W]])box(x0+.4,x1-.4,200.4,C-.4,D,D+1.8,mat.front,G);
- label(3,88,(200+C)/2,D+8,G);
- // right wall chest + shelves, 40 deep
- const RX=W-40,z0=D,z1=195;
- box(RX,W,0,PL,z0+2,z1-2,mat.plinth,G);
- box(RX,W,PL,200,z0,z0+P,mat.body,G);box(RX,W,PL,200,z1-P,z1,mat.body,G);
- for(const [y0,y1] of [[PL,30],[30,52],[52,74],[74,96]]){box(RX-1.8,RX,y0+.4,y1-.4,z0+.4,z1-.4,mat.front,G);handleH(RX-1.8,(y0+y1)/2,(z0+z1)/2,20,G,false,'x')}
- for(const y of [96,130,165])box(RX,W,y,y+P,z0+P,z1-P,mat.body,G);
- box(RX,W,200-P,200,z0,z1,mat.body,G);
- box(RX,W,200,C,z0,z1,mat.body,G);box(RX-1.8,RX,200.4,C-.4,z0+.4,z1-.4,mat.front,G);
- label(4,RX-6,60,(z0+z1)/2,G);
- // left wall shelves 20 deep
- box(0,20,0,200,130,130+P,mat.body,G);box(0,20,0,200,195-P,195,mat.body,G);
- for(const y of [8,30,60,90,120,150,175,200-P])box(0,20,y,y+P,130+P,195-P,mat.body,G);
- box(3,17,30+P,38,150,175,mat.black,G,false);
- label(5,26,110,162,G);
- // clothes
- const cl=new T.Group();cl.visible=state.up;G.add(cl);
+ box(0,CX0,0,12,L,L+10,mat.wall,G,false);box(SX1,W,0,12,L,L+10,mat.wall,G,false);
+ box(-9,-1,0,205,DZ0+.5,DZ1-.5,mat.front,G);box(-1.5,-1,95,105,DZ1-8,DZ1-6.5,mat.black,G,false);label(7,-4,150,(DZ0+DZ1)/2,G);
+ const rail=(x0,x1,y,z)=>{const r=new T.Mesh(new T.CylinderGeometry(1.2,1.2,x1-x0,10),mat.steel);r.rotation.z=Math.PI/2;r.position.set((x0+x1)/2,y,z);G.add(r)};
+ const railZ=(z0,z1,y,x)=>{const r=new T.Mesh(new T.CylinderGeometry(1.2,1.2,z1-z0,10),mat.steel);r.rotation.x=Math.PI/2;r.position.set(x,y,(z0+z1)/2);G.add(r)};
  const cols=[0x8fa3b8,0xe8e1d4,0x5b6b5e,0xb8806b,0x3d3f4a,0xd9c7a8];
- const hang=(x0,x1,ytop,len,n)=>{for(let i=0;i<n;i++){const x=x0+3+i*((x1-x0-6)/(n-1||1));box(x-1,x+1,ytop-len,ytop-3,D/2-22,D/2+22,M(cols[i%cols.length]),cl,false)}};
- hang(P,100,185,88,9);hang(P,100,92,70,9);hang(101,W-P,170,115,7);
- for(const y of [96,130,165])for(let i=0;i<3;i++)box(RX+4,W-4,y+P,y+P+12,z0+8+i*44,z0+40+i*44,M(cols[(i+2)%6]),cl,false);
- for(const y of [24,44])for(let i=0;i<3;i++)box(104+i*24,124+i*24,y+P,y+P+9,12,40,mat.black,cl,false);
- // sliding mirror doors
- if(state.table){for(const [x0,x1,dz] of [[0,90,197],[85,W,201]])box(x0,x1,0,C-4,dz,dz+2,M(0xdfe6ea,{metalness:.6,roughness:.08}),G)}
- box(0,W,C-4,C,195,205,mat.body,G,false);
- label(6,W/2,C-20,206,G);
- box(4,RX-2,198-.6,198,D-6,D-4,M(0xfff3c4,{emissive:0xffe9a0,emissiveIntensity:.6}),G,false);
- label(8,30,196,D+4,G);
- const Pp=new T.Group();Pp.position.set(75,0,125);G.add(Pp);
+ const cl=new T.Group();cl.visible=state.up;G.add(cl);
+ // 1: top-left rail section 45 wide, rail runs front-to-back (pull-out), long clothes
+ box(0,SX0,0,PL,0,D-4,mat.plinth,G);
+ box(SX0-P,SX0,PL,200,0,D,mat.body,G);box(0,SX0,200-P,200,0,D,mat.body,G);
+ railZ(3,D-3,170,SX0/2);
+ for(let i=0;i<8;i++){const z=6+i*6.5;box(SX0/2-20,SX0/2+20,170-115,167,z-1,z+1,M(cols[i%6]),cl,false)}
+ label(1,SX0/2,120,D+6,G);
+ // 2: top wall shelves to the ceiling, 130 wide: drawers + shoes + shelves
+ box(SX0,W,0,PL,0,D-4,mat.plinth,G);
+ box(SX0,W,PL,PL+P,0,D,mat.body,G,false);box(110-P/2,110+P/2,PL,200,0,D,mat.body,G);box(W-P,W,PL,200,0,D,mat.body,G);
+ for(const [y0,y1] of [[PL,30],[30,52],[52,74],[74,96]]){box(SX0+.4,110-1,y0+.4,y1-.4,D,D+1.8,mat.front,G);handleH((SX0+110)/2,(y0+y1)/2,D+1.8,20,G)}
+ box(SX0,110,96,96+P,0,D,mat.body,G);
+ for(const y of [130,165])box(SX0,110,y,y+P,0,D,mat.body,G);
+ for(const y of [PL+P,30,52])box(110,W-P,y,y+P,0,D,mat.body,G,false);
+ for(const y of [80,115,150])box(110,W-P,y,y+P,0,D,mat.body,G);
+ box(SX0,W,200-P,200,0,D,mat.body,G);
+ for(const y of [130,165])for(let i=0;i<2;i++)box(SX0+5+i*30,SX0+31+i*30,y+P,y+P+12,8,50,M(cols[(i+2)%6]),cl,false);
+ for(const y of [80,115,150])for(let i=0;i<2;i++)box(114+i*30,140+i*30,y+P,y+P+14,8,50,M(cols[(i+4)%6]),cl,false);
+ for(const y of [PL+P,30,52])for(let i=0;i<2;i++)box(114+i*30,138+i*30,y+P,y+P+9,12,48,mat.black,cl,false);
+ label(2,140,60,D+6,G);
+ // 3: entresol to the ceiling along the top wall
+ box(0,W,200,C,0,D,mat.body,G);
+ for(const [x0,x1] of [[0,SX0],[SX0,110],[110,W]])box(x0+.4,x1-.4,200.4,C-.4,D,D+1.8,mat.front,G);
+ label(3,88,(200+C)/2,D+8,G);
+ // 4: right wall double rail, 60 deep, z60..135
+ const RX=W-D,z0=D,z1=L;
+ box(RX,W,0,PL,z0+2,z1-2,mat.plinth,G);
+ box(RX,W,PL,C,z1-P,z1,mat.body,G);box(RX,W,200-P,200,z0,z1,mat.body,G);
+ railZ(z0+2,z1-2,185,RX+D/2);railZ(z0+2,z1-2,92,RX+D/2);
+ for(let i=0;i<17;i++){const z=z0+4+i*8.2;box(RX+8,W-8,100,182,z-1,z+1,M(cols[i%6]),cl,false);box(RX+8,W-8,25,89,z-1,z+1,M(cols[(i+3)%6]),cl,false)}
+ box(RX,W,200,C,z0,z1,mat.body,G);box(RX-1.8,RX,200.4,C-.4,z0+.4,z1-.4,mat.front,G);
+ label(4,RX-6,140,(z0+z1)/2,G);
+ // 5: small shelves to the ceiling, bottom-left corner
+ box(0,35,0,C,BL,BL+P,mat.body,G);box(35-P,35,0,C,BL,L,mat.body,G);
+ for(const y of [8,40,75,110,145,180,215,240])box(0,35-P,y,y+P,BL+P,L,mat.body,G);
+ box(5,25,40+P,52,BL+6,L-8,mat.black,cl,false);box(4,30,110+P,128,BL+5,L-6,M(cols[3]),cl,false);
+ label(5,40,110,(BL+L)/2,G);
+ // 6: sliding door to the bedroom
+ if(state.table)box(CX0-3,SX1+5,0,C-4,L+1,L+3,M(0xdfe6ea,{metalness:.6,roughness:.08}),G);
+ label(6,(CX0+SX1)/2,C-20,L+6,G);
+ box(4,RX-2,198-.6,198,D-6,D-4,M(0xfff3c4,{emissive:0xffe9a0,emissiveIntensity:.6}),G,false);label(8,25,194,D+4,G);
+ const Pp=new T.Group();Pp.position.set(78,0,130);G.add(Pp);
  const leg=new T.CylinderGeometry(5,4.5,76,12);for(const dx of [-6,6]){const l=new T.Mesh(leg,mat.ppl);l.position.set(dx,38,0);Pp.add(l)}
  const tor=new T.Mesh(new T.CylinderGeometry(15,12,56,14),mat.ppl);tor.position.y=104;Pp.add(tor);
  const hd=new T.Mesh(new T.SphereGeometry(11,18,14),mat.ppl);hd.position.y=149;Pp.add(hd);
- text('рост 160',75,172,125,G);
- text('92',W+4,92,D+2,G);text('185',W+4,185,D+2,G);text('200',W+4,200,D+2,G);text(String(C),W+4,C-6,D+2,G);
- text('175',W/2,1,L+12,G);text('205',-22,1,L/2,G);
+ text('рост 160',78,172,130,G);
+ text('175',W/2,1,L+22,G);text('205',-24,1,L/2+40,G);text('проход 80',77,1,L-8,G);
  G.traverse(o=>{if(o.userData.lbl)o.visible=state.lbl});
 }
 
-const views={iso:[150,300,500],top:[88,560,240],front:[88,140,560]};
-function setView(v){const p=views[v];cam.position.set(...p);ctl.target.set(88,v==='top'?0:110,v==='top'?110:90);ctl.update();
+const views={iso:[-110,430,640],top:[88,560,240],front:[88,140,540]};
+function setView(v){const p=views[v];cam.position.set(...p);ctl.target.set(88,v==='top'?0:110,v==='top'?100:95);ctl.update();
  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
 const tog=(id,key)=>{const b=document.getElementById(id);b.addEventListener('click',()=>{state[key]=!state[key];b.setAttribute('aria-pressed',state[key]);build()})};
