@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гардеробная в 3D</title>
+<meta name="claude:search" content="Интерактивная 3D-модель гардеробной 175 на 205 см: двойная и длинная штанги, комод с ящиками, полки, антресоли до потолка, двери-купе. Модель можно вращать, смотреть сверху и из спальни, менять высоту потолка. Похоже на эскиз мебельного проекта.">
+<style>
+/* VOICE: спокойный, как лист из мебельного проекта
+   IDEA: изометрия кухни на миллиметровке, рядом спецификация модулей
+   PICTURE: сама 3D-кухня, крутится мышью/пальцем
+   COLOUR/TYPE: тёплая бумага, дуб, графит; Manrope + JetBrains Mono для размеров
+   LAYOUT: заголовок, большая модель, под ней кнопки, справа/ниже список модулей */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#191714);--card:light-dark(#fffdf8,#24211d);--ink:light-dark(#1f1c18,#efe9df);--mute:light-dark(#6d665c,#a79f92);--line:light-dark(#e3ddd1,#3a352e);--acc:#c8743a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:clamp(380px,62vh,640px);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+ background-color:light-dark(#fbf9f4,#1e1c18);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;right:10px;top:10px;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;color:var(--mute)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button{font:600 15px Manrope,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ceil{display:flex;align-items:center;gap:8px;font-size:15px;padding:0 6px}
+.ceil input{width:130px;accent-color:var(--acc)}
+</style>
+<div class="wrap">
+<h1>Гардеробная 175 × 205 в 3D</h1>
+<p class="lead">Всё из модулей ЛДСП 16 мм под распил, фасады как в кухне — орех. Высоты под рост 160: верхняя штанга 185, полка 200, выше антресоли до потолка. Размеры с твоего плана, в сантиметрах. Эскиз для обсуждения, а не чертёж для цеха.</p>
+<div class="grid">
+<div>
+ <div class="fig" id="fig"><div class="load" id="load">Загружаю 3D…</div><span class="hint">крути мышью или пальцем · колесо — зум</span></div>
+ <div class="bar" role="group" aria-label="Вид">
+  <button data-v="iso" aria-pressed="true">Изометрия</button>
+  <button data-v="top" aria-pressed="false">Сверху</button>
+  <button data-v="front" aria-pressed="false">Из спальни</button>
+  <button id="bTable" aria-pressed="false">Двери-купе</button>
+  <button id="bUp" aria-pressed="true">Одежда</button>
+  <button id="bLbl" aria-pressed="true">Номера</button>
+  <label class="ceil">Потолок <input id="ceil" type="range" min="240" max="300" step="1" value="270"><b class="mono" id="ceilV">270</b></label>
+ </div>
+</div>
+<style>
+.spec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.spec h2{font-size:19px;margin:0 0 10px}
+.spec ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.spec li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.4}
+.spec .n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:600 13px Manrope,sans-serif}
+.spec b{display:block}.spec small{color:var(--mute);font-size:13px}
+.note{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.note p{margin:0 0 8px}
+</style>
+<aside class="spec">
+<h2>Модули</h2>
+<ol id="list"></ol>
+<div class="note">
+<p><b style="color:var(--ink)">Проход внутри:</b> между полками слева и комодом справа 115 см, от штанг до дверей-купе 140 см. Можно стоять и переодеваться.</p>
+<p><b style="color:var(--ink)">Под рост 160:</b> до штанги на 185 дотянешься, но вешать часто неудобно. Удобнее пантограф (опускающаяся штанга) или опустить верхнюю до 175, а нижнюю до 85.</p>
+<p><b style="color:var(--ink)">Не закрыть:</b> щиток и ввод интернета на стене со стороны прихожей и роутер внутри — к ним нужен доступ.</p>
+<p>Высоту потолка я не знаю. Поставь ползунком свою.</p>
+</div>
+</aside>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const MODS=[
+ ['Двойная штанга, секция 100','верхняя на 185 — рубашки, блузки, жакеты; нижняя на 92 — брюки, юбки. Над ней полка на 200'],
+ ['Длинная штанга, секция 75','на 170 — платья, пальто, куртки; внизу три полки под обувь'],
+ ['Антресоли до потолка','над задней стеной и комодом, с дверцами: чемоданы, одеяла, сезонное'],
+ ['Комод-стеллаж 40 × 140 у правой стены','внизу 4 ящика (бельё, носки, мелочи), выше открытые полки для сложенного: свитера, футболки, джинсы'],
+ ['Полки 20 у левой стены','от двери из прихожей до спальни: шапки, сумки, ремни; на нижней роутер с розеткой'],
+ ['Двери-купе в спальню','на всю ширину 175, зеркальные'],
+ ['Дверь из прихожей 70','распашная, открывается в прихожую'],
+ ['Подсветка по датчику','лента под полкой 200, включается при открытии']
+];
+
+document.getElementById('list').innerHTML=MODS.map((m,i)=>`<li><span class="n">${i+1}</span><span><b>${m[0]}</b><small>${m[1]}</small></span></li>`).join('');
+
+const fig=document.getElementById('fig');
+if(!window.THREE){document.getElementById('load').textContent='Не загрузилась библиотека 3D. Обнови страницу.'}
+else{
+document.getElementById('load').remove();
+const T=THREE;
+const R=new T.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+fig.prepend(R.domElement);
+const S=new T.Scene();
+const cam=new T.PerspectiveCamera(32,1,1,5000);
+const ctl=new T.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.target.set(95,110,95);
+S.add(new T.HemisphereLight(0xfffaf0,0x9c917f,.7));
+const sun=new T.DirectionalLight(0xffffff,.6);sun.position.set(380,520,460);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-300,right:300,top:300,bottom:-300,near:10,far:1500});S.add(sun);
+
+const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o));
+const mat={wall:M(0xf1ede5),floor:M(0xe6dccb),body:M(0x5e3c29,{roughness:.6}),front:M(0x6a4330,{roughness:.55}),top:M(0x7b5034,{roughness:.5}),tile:M(0xf7f6f2,{roughness:.3}),
+ plinth:M(0x3a2c22),steel:M(0xc9ccd0,{metalness:.5,roughness:.35}),black:M(0x1c1c1e,{roughness:.2}),edge:new T.LineBasicMaterial({color:0x6b5a45,transparent:true,opacity:.55}),
+ wheat:M(0xc59a63),chair:M(0x5f6b5b),ppl:M(0xb9bdc2,{transparent:true,opacity:.75})};
+
+let G,state={table:false,up:true,lbl:true,ceil:270};
+// box by ranges: x0..x1, y0..y1, z0..z1 (cm)
+function box(x0,x1,y0,y1,z0,z1,m,par,edge=true){
+ const g=new T.BoxGeometry(x1-x0,y1-y0,z1-z0),o=new T.Mesh(g,m);
+ o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);o.castShadow=o.receiveShadow=true;par.add(o);
+ if(edge){const e=new T.LineSegments(new T.EdgesGeometry(g),mat.edge);e.position.copy(o.position);par.add(e)}
+ return o}
+function handleH(x,y,z,len,par,vertical=false,axis='z'){ // little dark bar on a front
+ const w=vertical?1.2:len,h=vertical?len:1.2;
+ if(axis==='z')box(x-w/2,x+w/2,y-h/2,y+h/2,z,z+1.5,mat.black,par,false);
+ else box(x,x+1.5,y-h/2,y+h/2,z-w/2,z+w/2,mat.black,par,false)}
+function label(n,x,y,z,par){
+ const c=document.createElement('canvas');c.width=c.height=128;const k=c.getContext('2d');
+ k.fillStyle='#c8743a';k.beginPath();k.arc(64,64,56,0,7);k.fill();k.fillStyle='#fff';k.font='600 64px Manrope,sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(n,64,68);
+ const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));s.scale.set(14,14,1);s.position.set(x,y,z);s.renderOrder=9;s.userData.lbl=1;par.add(s)}
+function text(t,x,y,z,par){
+ const c=document.createElement('canvas');c.width=256;c.height=64;const k=c.getContext('2d');
+ k.fillStyle='rgba(255,253,248,.92)';k.fillRect(0,8,256,48);k.fillStyle='#1f1c18';k.font='500 34px "JetBrains Mono",monospace';k.textAlign='center';k.textBaseline='middle';k.fillText(t,128,33);
+ const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));s.scale.set(36,9,1);s.position.set(x,y,z);s.renderOrder=9;s.userData.lbl=1;par.add(s)}
+
+function build(){
+ if(G)S.remove(G);G=new T.Group();S.add(G);
+ const C=state.ceil,W=175,L=205,D=55,PL=8,P=1.6;
+ box(-10,W+10,-2,0,-10,L+40,mat.floor,G,false);
+ box(-10,W+10,0,C,-10,0,mat.wall,G,false);
+ box(-10,0,0,12,0,58,mat.wall,G,false);box(-10,0,0,12,128,L,mat.wall,G,false);
+ box(W,W+10,0,12,0,L,mat.wall,G,false);
+ box(-9,-1,0,205,58.5,127.5,mat.front,G);box(-1.5,-1,95,105,120,121.5,mat.black,G,false);
+ label(7,-4,150,93,G);
+ // back wall unit, depth 55
+ box(0,W,0,PL,0,D-4,mat.plinth,G);
+ box(0,P,PL,200,0,D,mat.body,G);box(100-P/2,100+P/2,PL,200,0,D,mat.body,G);box(W-P,W,PL,200,0,D,mat.body,G);
+ box(0,W,PL,PL+P,0,D,mat.body,G,false);
+ box(0,W,200-P,200,0,D,mat.body,G);
+ const rail=(x0,x1,y)=>{const r=new T.Mesh(new T.CylinderGeometry(1.2,1.2,x1-x0,10),mat.steel);r.rotation.z=Math.PI/2;r.position.set((x0+x1)/2,y,D/2);G.add(r)};
+ rail(P,100-P/2,185);rail(P,100-P/2,92);
+ label(1,50,140,D+6,G);
+ rail(100+P/2,W-P,170);
+ for(const y of [24,44,64])box(100+P/2,W-P,y,y+P,6,D-4,mat.body,G,false);
+ label(2,138,120,D+6,G);
+ box(0,W,200,C,0,D,mat.body,G);
+ for(const [x0,x1] of [[0,58],[58,117],[117,W]])box(x0+.4,x1-.4,200.4,C-.4,D,D+1.8,mat.front,G);
+ label(3,88,(200+C)/2,D+8,G);
+ // right wall chest + shelves, 40 deep
+ const RX=W-40,z0=D,z1=195;
+ box(RX,W,0,PL,z0+2,z1-2,mat.plinth,G);
+ box(RX,W,PL,200,z0,z0+P,mat.body,G);box(RX,W,PL,200,z1-P,z1,mat.body,G);
+ for(const [y0,y1] of [[PL,30],[30,52],[52,74],[74,96]]){box(RX-1.8,RX,y0+.4,y1-.4,z0+.4,z1-.4,mat.front,G);handleH(RX-1.8,(y0+y1)/2,(z0+z1)/2,20,G,false,'x')}
+ for(const y of [96,130,165])box(RX,W,y,y+P,z0+P,z1-P,mat.body,G);
+ box(RX,W,200-P,200,z0,z1,mat.body,G);
+ box(RX,W,200,C,z0,z1,mat.body,G);box(RX-1.8,RX,200.4,C-.4,z0+.4,z1-.4,mat.front,G);
+ label(4,RX-6,60,(z0+z1)/2,G);
+ // left wall shelves 20 deep
+ box(0,20,0,200,130,130+P,mat.body,G);box(0,20,0,200,195-P,195,mat.body,G);
+ for(const y of [8,30,60,90,120,150,175,200-P])box(0,20,y,y+P,130+P,195-P,mat.body,G);
+ box(3,17,30+P,38,150,175,mat.black,G,false);
+ label(5,26,110,162,G);
+ // clothes
+ const cl=new T.Group();cl.visible=state.up;G.add(cl);
+ const cols=[0x8fa3b8,0xe8e1d4,0x5b6b5e,0xb8806b,0x3d3f4a,0xd9c7a8];
+ const hang=(x0,x1,ytop,len,n)=>{for(let i=0;i<n;i++){const x=x0+3+i*((x1-x0-6)/(n-1||1));box(x-1,x+1,ytop-len,ytop-3,D/2-22,D/2+22,M(cols[i%cols.length]),cl,false)}};
+ hang(P,100,185,88,9);hang(P,100,92,70,9);hang(101,W-P,170,115,7);
+ for(const y of [96,130,165])for(let i=0;i<3;i++)box(RX+4,W-4,y+P,y+P+12,z0+8+i*44,z0+40+i*44,M(cols[(i+2)%6]),cl,false);
+ for(const y of [24,44])for(let i=0;i<3;i++)box(104+i*24,124+i*24,y+P,y+P+9,12,40,mat.black,cl,false);
+ // sliding mirror doors
+ if(state.table){for(const [x0,x1,dz] of [[0,90,197],[85,W,201]])box(x0,x1,0,C-4,dz,dz+2,M(0xdfe6ea,{metalness:.6,roughness:.08}),G)}
+ box(0,W,C-4,C,195,205,mat.body,G,false);
+ label(6,W/2,C-20,206,G);
+ box(4,RX-2,198-.6,198,D-6,D-4,M(0xfff3c4,{emissive:0xffe9a0,emissiveIntensity:.6}),G,false);
+ label(8,30,196,D+4,G);
+ const Pp=new T.Group();Pp.position.set(75,0,125);G.add(Pp);
+ const leg=new T.CylinderGeometry(5,4.5,76,12);for(const dx of [-6,6]){const l=new T.Mesh(leg,mat.ppl);l.position.set(dx,38,0);Pp.add(l)}
+ const tor=new T.Mesh(new T.CylinderGeometry(15,12,56,14),mat.ppl);tor.position.y=104;Pp.add(tor);
+ const hd=new T.Mesh(new T.SphereGeometry(11,18,14),mat.ppl);hd.position.y=149;Pp.add(hd);
+ text('рост 160',75,172,125,G);
+ text('92',W+4,92,D+2,G);text('185',W+4,185,D+2,G);text('200',W+4,200,D+2,G);text(String(C),W+4,C-6,D+2,G);
+ text('175',W/2,1,L+12,G);text('205',-22,1,L/2,G);
+ G.traverse(o=>{if(o.userData.lbl)o.visible=state.lbl});
+}
+
+const views={iso:[150,300,500],top:[88,560,240],front:[88,140,560]};
+function setView(v){const p=views[v];cam.position.set(...p);ctl.target.set(88,v==='top'?0:110,v==='top'?110:90);ctl.update();
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+const tog=(id,key)=>{const b=document.getElementById(id);b.addEventListener('click',()=>{state[key]=!state[key];b.setAttribute('aria-pressed',state[key]);build()})};
+tog('bTable','table');tog('bUp','up');tog('bLbl','lbl');
+const ce=document.getElementById('ceil'),cv=document.getElementById('ceilV');
+ce.addEventListener('input',()=>{state.ceil=+ce.value;cv.textContent=ce.value;build()});
+
+function size(){const w=fig.clientWidth,h=fig.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(fig);
+build();setView('iso');size();
+(function loop(){requestAnimationFrame(loop);ctl.update();R.render(S,cam)})();
+}
+}
+</script>
+</body>
+</html>
