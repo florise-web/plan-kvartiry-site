@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2D-редактор мебели</title>
+<meta name="claude:search" content="Редактор плана мебели сверху: гардеробная и кухня в двух вариантах. Модули можно перетаскивать, менять ширину, глубину и высоту, поворачивать, добавлять и удалять, видно расстояния до стен и проходы. Похоже на простой планировщик или мебельный конструктор в 2D.">
+<style>
+/* VOICE: рабочий лист мебельщика, спокойно и точно
+   IDEA: чертёж сверху на миллиметровке, модули — бруски из ореха
+   PICTURE: сам план, крупно; перетаскивание пальцем
+   COLOUR/TYPE: тёплая бумага, орех, графит, оранжевый для выделения; Manrope + JetBrains Mono для размеров
+   LAYOUT: сверху выбор комнаты, слева план, справа свойства выбранного модуля */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#191714);--card:light-dark(#fffdf8,#24211d);--ink:light-dark(#1f1c18,#efe9df);--mute:light-dark(#6d665c,#a79f92);--line:light-dark(#e3ddd1,#3a352e);--acc:#c8743a;--bad:#c23b2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,3.6vw,38px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.lead{color:var(--mute);margin:0 0 14px;max-width:72ch}
+.rooms{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button,select{font:600 15px Manrope,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:clamp(420px,70vh,720px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background-color:light-dark(#fbf9f4,#1e1c18)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style>
+<div class="wrap">
+<h1>2D-редактор: двигай модули, меняй размеры</h1>
+<p class="lead">Перетаскивай модули мышкой или пальцем, они прилипают к стенам и друг к другу. Нажми на модуль — справа его размеры. Красным подсвечиваются наложения. Правки сохраняются в этом браузере; размеры в сантиметрах.</p>
+<div class="rooms" role="group" aria-label="Комната" id="rooms"></div>
+<div class="grid">
+<div>
+ <div class="fig" id="fig"><svg id="svg" aria-label="План сверху"></svg></div>
+ <div class="tools">
+  <select id="addSel" aria-label="Что добавить"></select><button id="bAdd">Добавить</button>
+  <button id="bUndo">Отменить</button><button id="bReset">Сбросить комнату</button><button id="bCopy">Скопировать данные</button>
+ </div>
+</div>
+<style>
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.side h2{font-size:19px;margin:0 0 10px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.f label.w{grid-column:1/-1}
+input{font:500 16px "JetBrains Mono",ui-monospace,monospace;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=text]{font-family:Manrope,system-ui,sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.empty{color:var(--mute);font-size:14.5px}
+.list{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:6px;font-size:14px}
+.list li{display:flex;justify-content:space-between;gap:8px;cursor:pointer;padding:4px 6px;border-radius:8px}
+.list li[aria-current=true]{background:light-dark(#f3e6da,#3a2a1e)}
+.list .mono{color:var(--mute);white-space:nowrap}
+.msg{font-size:13px;color:var(--mute);margin-top:10px;min-height:1.4em}
+</style>
+<aside class="side">
+ <h2 id="selTitle">Модуль</h2>
+ <div id="props"><p class="empty">Нажми на модуль на плане, чтобы изменить его размеры, или добавь новый снизу.</p></div>
+ <ul class="list" id="list"></ul>
+ <p class="msg" id="msg"></p>
+</aside>
+</div>
+</div>
+
+<script>
+{
+const PRESETS={
+ gard:{title:'Гардеробная 175 × 205',W:175,L:205,
+  doors:[{wall:'left',a:58,b:128,n:'из прихожей'},{wall:'bottom',a:40,b:115,n:'купе в спальню'}],
+  items:[
+   {n:'Штанга в углу (длинное)',x:0,y:0,w:45,d:60,h:200,k:'rail'},
+   {n:'Полки и ящики до потолка',x:45,y:0,w:130,d:60,h:270,k:'shelf'},
+   {n:'Две штанги 185 / 92',x:115,y:60,w:60,d:145,h:200,k:'rail'},
+   {n:'Стеллаж, открытые полки',x:0,y:165,w:35,d:40,h:270,k:'shelf'}]},
+ k1:{title:'Кухня, вариант 1',W:285,L:415,zone:{w:187,d:200},
+  doors:[{wall:'top',a:187,b:285,n:'из коридора'}],
+  items:[
+   {n:'Угол 67: гараж для техники',x:0,y:0,w:67,d:60,h:85,k:'base'},
+   {n:'Холодильник',x:67,y:0,w:60,d:65,h:200,k:'app'},
+   {n:'Пенал: ПММ, духовка, СВЧ',x:127,y:0,w:60,d:60,h:270,k:'tall'},
+   {n:'Мойка 45',x:0,y:60,w:60,d:45,h:85,k:'base'},
+   {n:'Варочная 45 + ящики',x:0,y:105,w:60,d:45,h:85,k:'base'},
+   {n:'Полуостров + стол-тумба',x:0,y:150,w:150,d:50,h:85,k:'base'},
+   {n:'Диван',x:195,y:255,w:90,d:160,h:85,k:'sofa'}]},
+ k2:{title:'Кухня, вариант 2',W:285,L:415,zone:{w:187,d:200},
+  doors:[{wall:'top',a:187,b:285,n:'из коридора'}],
+  items:[
+   {n:'Угол 67: гараж для техники',x:0,y:0,w:67,d:60,h:85,k:'base'},
+   {n:'Тумба 60 с ящиками',x:67,y:0,w:60,d:60,h:85,k:'base'},
+   {n:'Пенал: ПММ, духовка, СВЧ',x:127,y:0,w:60,d:60,h:270,k:'tall'},
+   {n:'Мойка 45',x:0,y:60,w:60,d:45,h:85,k:'base'},
+   {n:'Варочная 45 + ящики',x:0,y:105,w:60,d:45,h:85,k:'base'},
+   {n:'Полуостров + стол-тумба',x:0,y:150,w:120,d:50,h:85,k:'base'},
+   {n:'Холодильник',x:220,y:175,w:65,d:60,h:200,k:'app'},
+   {n:'Высокий шкаф 25',x:225,y:235,w:60,d:25,h:225,k:'tall'},
+   {n:'Диван',x:195,y:262,w:90,d:153,h:85,k:'sofa'}]}
+};
+const KINDS={base:['Тумба',60,60,85],tall:['Пенал / шкаф до потолка',60,60,270],shelf:['Полки',60,40,270],rail:['Штанга',80,60,200],app:['Техника',60,60,85],sofa:['Диван / мебель',160,90,85],free:['Свой модуль',50,50,85]};
+const FILL={base:'#8b5a3c',tall:'#6a4330',shelf:'#a0714d',rail:'#b98c62',app:'#8e959c',sofa:'#6f7d6a',free:'#a38c74'};
+const KEY='plan2d-v1-';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let room='gard',data,sel=null,hist=[];
+const load=r=>{try{const s=localStorage.getItem(KEY+r);if(s)return JSON.parse(s)}catch(e){}return JSON.parse(JSON.stringify(PRESETS[r]))};
+const save=()=>{try{localStorage.setItem(KEY+room,JSON.stringify(data))}catch(e){}};
+const push=()=>{hist.push(JSON.stringify(data));if(hist.length>60)hist.shift()};
+data=load(room);data.items.forEach((it,i)=>it.id??=i+1);
+
+$('rooms').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button data-r="${k}" aria-pressed="${k===room}">${esc(p.title)}</button>`).join('');
+$('rooms').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;room=b.dataset.r;data=load(room);data.items.forEach((it,i)=>it.id??=i+1);sel=null;hist=[];
+ document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();side()});
+$('addSel').innerHTML=Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');
+
+const svg=$('svg');let S=1,OX=0,OY=0;
+function fit(){const r=svg.getBoundingClientRect(),pad=46;S=Math.min((r.width-pad*2)/data.W,(r.height-pad*2)/data.L);OX=(r.width-data.W*S)/2;OY=(r.height-data.L*S)/2}
+const X=v=>OX+v*S,Y=v=>OY+v*S;
+const ov=(a,b)=>a.x<b.x+b.w-.5&&b.x<a.x+a.w-.5&&a.y<b.y+b.d-.5&&b.y<a.y+a.d-.5;
+function dimLine(x1,y1,x2,y2,t){const mx=(x1+x2)/2,my=(y1+y2)/2;
+ return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c8743a" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/>
+ <rect x="${mx-18}" y="${my-10}" width="36" height="20" rx="5" fill="#fffdf8" stroke="#c8743a"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="12" font-family="JetBrains Mono,monospace" fill="#1f1c18">${t}</text>`}
+function draw(){
+ fit();const W=data.W,L=data.L,t=10*S;let h='';
+ h+=`<defs><pattern id="gr" width="${10*S}" height="${10*S}" patternUnits="userSpaceOnUse" x="${OX}" y="${OY}"><path d="M ${10*S} 0 L 0 0 0 ${10*S}" fill="none" stroke="currentColor" stroke-opacity=".08"/></pattern>
+ <marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 2 L5 5 L0 8" fill="none" stroke="#c8743a" stroke-width="1.4"/></marker></defs>`;
+ h+=`<rect x="${X(0)}" y="${Y(0)}" width="${W*S}" height="${L*S}" fill="url(#gr)" style="color:var(--ink)"/>`;
+ // walls with door gaps
+ const walls={top:[0,W],bottom:[0,W],left:[0,L],right:[0,L]};
+ for(const [w,[a0,a1]] of Object.entries(walls)){
+  const gaps=(data.doors||[]).filter(d=>d.wall===w).sort((p,q)=>p.a-q.a);let segs=[],c=a0;
+  for(const g of gaps){segs.push([c,g.a]);c=g.b}segs.push([c,a1]);
+  for(const [p,q] of segs){if(q<=p)continue;
+   if(w==='top')h+=`<rect x="${X(p)}" y="${Y(0)-t}" width="${(q-p)*S}" height="${t}" fill="currentColor" style="color:var(--ink)"/>`;
+   if(w==='bottom')h+=`<rect x="${X(p)}" y="${Y(L)}" width="${(q-p)*S}" height="${t}" fill="currentColor" style="color:var(--ink)"/>`;
+   if(w==='left')h+=`<rect x="${X(0)-t}" y="${Y(p)}" width="${t}" height="${(q-p)*S}" fill="currentColor" style="color:var(--ink)"/>`;
+   if(w==='right')h+=`<rect x="${X(W)}" y="${Y(p)}" width="${t}" height="${(q-p)*S}" fill="currentColor" style="color:var(--ink)"/>`}
+  for(const g of gaps){const m=(g.a+g.b)/2;
+   const [tx,ty]=w==='top'?[X(m),Y(0)-t-6]:w==='bottom'?[X(m),Y(L)+t+16]:w==='left'?[X(0)-t-6,Y(m)]:[X(W)+t+6,Y(m)];
+   h+=`<text x="${tx}" y="${ty}" font-size="12" fill="currentColor" style="color:var(--mute)" text-anchor="${w==='left'?'end':w==='right'?'start':'middle'}">${esc(g.n)} ${g.b-g.a}</text>`}}
+ if(data.zone)h+=`<rect x="${X(0)}" y="${Y(0)}" width="${data.zone.w*S}" height="${data.zone.d*S}" fill="none" stroke="#c8743a" stroke-dasharray="6 5" stroke-width="1.5"/><text x="${X(data.zone.w)-6}" y="${Y(data.zone.d)-6}" text-anchor="end" font-size="12" fill="#c8743a">зона кухни ${data.zone.w} × ${data.zone.d}</text>`;
+ // items
+ for(const it of data.items){const bad=data.items.some(o=>o!==it&&ov(o,it))||it.x<0||it.y<0||it.x+it.w>W+.5||it.y+it.d>L+.5;
+  const on=sel===it.id,fs=Math.max(10,Math.min(14,it.w*S/9));
+  h+=`<g data-id="${it.id}" style="cursor:grab"><rect x="${X(it.x)}" y="${Y(it.y)}" width="${it.w*S}" height="${it.d*S}" rx="2" fill="${FILL[it.k]||FILL.free}" fill-opacity="${it.k==='sofa'?.75:.9}" stroke="${bad?'#c23b2b':on?'#c8743a':'#3d2a1d'}" stroke-width="${bad||on?3:1}"/>`;
+  if(it.k==='rail')h+=`<line x1="${X(it.x)+4}" y1="${Y(it.y+it.d/2)}" x2="${X(it.x+it.w)-4}" y2="${Y(it.y+it.d/2)}" stroke="#e9e3d6" stroke-width="2" ${it.w<it.d?`transform="rotate(90 ${X(it.x+it.w/2)} ${Y(it.y+it.d/2)})"`:''}/>`;
+  const vert=it.d>it.w*1.4&&it.w*S<70,cx=X(it.x+it.w/2),cy=Y(it.y+it.d/2);const room_=(vert?it.d:it.w)*S-8,mx=Math.max(3,Math.floor(room_/(fs*.58)));const nm=it.n.length>mx?it.n.slice(0,mx-1)+'…':it.n;
+  h+=`<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#fff" ${vert?`transform="rotate(-90 ${cx} ${cy})"`:''} style="pointer-events:none">${esc(nm)}</text>
+  <text x="${cx}" y="${cy+fs+1}" text-anchor="middle" font-size="${fs-1}" font-family="JetBrains Mono,monospace" fill="#f3e9dc" ${vert?`transform="rotate(-90 ${cx} ${cy})"`:''} style="pointer-events:none">${it.w}×${it.d}</text></g>`}
+ // distances for selected
+ const s=data.items.find(i=>i.id===sel);
+ if(s){const o=data.items.filter(i=>i!==s);
+  const left=Math.max(0,...o.filter(i=>i.y<s.y+s.d&&s.y<i.y+i.d&&i.x+i.w<=s.x+.5).map(i=>i.x+i.w));
+  const right=Math.min(W,...o.filter(i=>i.y<s.y+s.d&&s.y<i.y+i.d&&i.x>=s.x+s.w-.5).map(i=>i.x));
+  const up=Math.max(0,...o.filter(i=>i.x<s.x+s.w&&s.x<i.x+i.w&&i.y+i.d<=s.y+.5).map(i=>i.y+i.d));
+  const dn=Math.min(L,...o.filter(i=>i.x<s.x+s.w&&s.x<i.x+i.w&&i.y>=s.y+s.d-.5).map(i=>i.y));
+  const my=Y(s.y+s.d/2),mx=X(s.x+s.w/2);
+  if(s.x-left>=3)h+=dimLine(X(left),my,X(s.x),my,Math.round(s.x-left));
+  if(right-s.x-s.w>=3)h+=dimLine(X(s.x+s.w),my,X(right),my,Math.round(right-s.x-s.w));
+  if(s.y-up>=3)h+=dimLine(mx,Y(up),mx,Y(s.y),Math.round(s.y-up));
+  if(dn-s.y-s.d>=3)h+=dimLine(mx,Y(s.y+s.d),mx,Y(dn),Math.round(dn-s.y-s.d))}
+ h+=`<text x="${X(W/2)}" y="${Y(0)-t-22}" text-anchor="middle" font-size="13" font-family="JetBrains Mono,monospace" fill="currentColor" style="color:var(--ink)">${W}</text>
+ <text x="${X(W)+t+28}" y="${Y(L/2)}" text-anchor="middle" font-size="13" font-family="JetBrains Mono,monospace" fill="currentColor" style="color:var(--ink)" transform="rotate(90 ${X(W)+t+28} ${Y(L/2)})">${L}</text>`;
+ svg.innerHTML=h;list()}
+
+function list(){$('list').innerHTML=data.items.map(i=>`<li data-id="${i.id}" aria-current="${i.id===sel}"><span>${esc(i.n)}</span><span class="mono">${i.w}×${i.d}×${i.h}</span></li>`).join('')}
+$('list').addEventListener('click',e=>{const li=e.target.closest('[data-id]');if(li){sel=+li.dataset.id;draw();side()}});
+
+function side(){const it=data.items.find(i=>i.id===sel);
+ if(!it){$('selTitle').textContent='Модуль';$('props').innerHTML='<p class="empty">Нажми на модуль на плане, чтобы изменить его размеры, или добавь новый снизу.</p>';return}
+ $('selTitle').textContent='Выбран модуль';
+ $('props').innerHTML=`<div class="f">
+ <label class="w">Название<input type="text" id="pn" value="${esc(it.n)}"></label>
+ <label>Ширина, см<input type="number" id="pw" min="5" max="500" value="${it.w}"></label>
+ <label>Глубина, см<input type="number" id="pd" min="5" max="500" value="${it.d}"></label>
+ <label>Высота, см<input type="number" id="ph" min="5" max="320" value="${it.h}"></label>
+ <label>Тип<select id="pk">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k===it.k?'selected':''}>${esc(v[0])}</option>`).join('')}</select></label>
+ <label>От левой стены<input type="number" id="px" value="${it.x}"></label>
+ <label>От верхней стены<input type="number" id="py" value="${it.y}"></label></div>
+ <div class="row"><button id="bRot">Повернуть 90°</button><button id="bDup">Копия</button><button id="bDel">Удалить</button></div>`;
+ const bind=(id,key,num=true)=>$(id).addEventListener('change',e=>{push();let v=num?Math.round(+e.target.value):e.target.value;if(num&&!isFinite(v))return;it[key]=v;save();draw();side()});
+ bind('pn','n',false);bind('pw','w');bind('pd','d');bind('ph','h');bind('px','x');bind('py','y');bind('pk','k',false);
+ $('bRot').onclick=()=>{push();[it.w,it.d]=[it.d,it.w];save();draw();side()};
+ $('bDup').onclick=()=>{push();const c={...it,id:Math.max(0,...data.items.map(i=>i.id))+1,n:it.n+' (копия)',x:Math.min(data.W-it.w,it.x+10),y:Math.min(data.L-it.d,it.y+10)};data.items.push(c);sel=c.id;save();draw();side()};
+ $('bDel').onclick=()=>{push();data.items=data.items.filter(i=>i!==it);sel=null;save();draw();side()}}
+
+// drag with snapping
+let drag=null;
+svg.addEventListener('pointerdown',e=>{const g=e.target.closest('g[data-id]');
+ if(!g){sel=null;draw();side();return}
+ const it=data.items.find(i=>i.id===+g.dataset.id);sel=it.id;push();
+ drag={it,sx:e.clientX,sy:e.clientY,x0:it.x,y0:it.y,moved:false};svg.setPointerCapture(e.pointerId);draw();side()});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const it=drag.it;
+ let nx=Math.round(drag.x0+(e.clientX-drag.sx)/S),ny=Math.round(drag.y0+(e.clientY-drag.sy)/S);
+ const sn=5,xs=[0,data.W-it.w],ys=[0,data.L-it.d];
+ for(const o of data.items){if(o===it)continue;xs.push(o.x+o.w,o.x-it.w,o.x);ys.push(o.y+o.d,o.y-it.d,o.y)}
+ for(const v of xs)if(Math.abs(nx-v)<=sn){nx=v;break}
+ for(const v of ys)if(Math.abs(ny-v)<=sn){ny=v;break}
+ nx=Math.max(-20,Math.min(data.W-it.w+20,nx));ny=Math.max(-20,Math.min(data.L-it.d+20,ny));
+ if(nx!==it.x||ny!==it.y){it.x=nx;it.y=ny;drag.moved=true;draw()}});
+const end=()=>{if(!drag)return;if(!drag.moved)hist.pop();drag=null;save();side()};
+svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+
+$('bAdd').onclick=()=>{push();const k=$('addSel').value,[n,w,d,h]=KINDS[k];const it={id:Math.max(0,...data.items.map(i=>i.id))+1,n,x:Math.round((data.W-w)/2),y:Math.round((data.L-d)/2),w,d,h,k};data.items.push(it);sel=it.id;save();draw();side()};
+$('bUndo').onclick=()=>{const s=hist.pop();if(!s){$('msg').textContent='Отменять нечего.';return}data=JSON.parse(s);save();draw();side()};
+$('bReset').onclick=()=>{const b=$('bReset');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Точно сбросить?';setTimeout(()=>{b.dataset.ok='';b.textContent='Сбросить комнату'},3000);return}
+ push();data=JSON.parse(JSON.stringify(PRESETS[room]));data.items.forEach((it,i)=>it.id=i+1);sel=null;save();draw();side();b.dataset.ok='';b.textContent='Сбросить комнату'};
+$('bCopy').onclick=async()=>{const txt=JSON.stringify(data,null,1);try{await navigator.clipboard.writeText(txt);$('msg').textContent='Данные скопированы — можно прислать мне в чат.'}catch(e){$('msg').textContent='Не получилось скопировать: браузер не дал доступ.'}};
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;const it=data.items.find(i=>i.id===sel);
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('bUndo').click();return}
+ if(!it)return;const st=e.shiftKey?10:1,mv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+ if(mv){e.preventDefault();push();it.x+=mv[0];it.y+=mv[1];save();draw();side()}
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('bDel')?.click()}});
+const ro=new ResizeObserver(()=>draw());ro.observe($('fig'));
+draw();side();
+}
+</script>
+</body>
+</html>
