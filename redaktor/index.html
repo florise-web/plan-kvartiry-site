@@ -92,7 +92,7 @@ const PRESETS={
    {n:'Варочная 45 + ящики',x:0,y:105,w:60,d:45,h:85,k:'base'},
    {n:'Полуостров + стол-тумба',x:0,y:150,w:150,d:50,h:85,k:'base'},
    {n:'Диван',x:195,y:255,w:90,d:160,h:85,k:'sofa'}]},
- k2:{title:'Кухня, вариант 2',W:285,L:415,zone:{w:187,d:200},
+ k2:{title:'Кухня, вариант 2',ver:2,W:285,L:415,zone:{w:187,d:200},
   doors:[{wall:'top',a:187,b:285,n:'из коридора'}],
   items:[
    {n:'Угол 67: гараж для техники',x:0,y:0,w:67,d:60,h:85,k:'base'},
@@ -101,9 +101,9 @@ const PRESETS={
    {n:'Мойка 45',x:0,y:60,w:60,d:45,h:85,k:'base'},
    {n:'Варочная 45 + ящики',x:0,y:105,w:60,d:45,h:85,k:'base'},
    {n:'Полуостров + стол-тумба',x:0,y:150,w:120,d:50,h:85,k:'base'},
-   {n:'Холодильник',x:220,y:175,w:65,d:60,h:200,k:'app'},
-   {n:'Высокий шкаф 25',x:225,y:235,w:60,d:25,h:225,k:'tall'},
-   {n:'Диван',x:195,y:262,w:90,d:153,h:85,k:'sofa'}]}
+   {n:'Холодильник в колонне',x:220,y:150,w:65,d:64,h:270,k:'app'},
+   {n:'Шкаф 30 до потолка',x:220,y:214,w:65,d:30,h:270,k:'tall'},
+   {n:'Диван 160',x:195,y:255,w:90,d:160,h:85,k:'sofa'}]}
 };
 const KINDS={base:['Тумба',60,60,85],tall:['Пенал / шкаф до потолка',60,60,270],shelf:['Полки',60,40,270],rail:['Штанга',80,60,200],app:['Техника',60,60,85],sofa:['Диван / мебель',160,90,85],free:['Свой модуль',50,50,85]};
 const FILL={base:'#8b5a3c',tall:'#6a4330',shelf:'#a0714d',rail:'#b98c62',app:'#8e959c',sofa:'#6f7d6a',free:'#a38c74'};
@@ -111,7 +111,7 @@ const KEY='plan2d-v1-';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let room='gard',data,sel=null,hist=[];
-const load=r=>{try{const s=localStorage.getItem(KEY+r);if(s)return JSON.parse(s)}catch(e){}return JSON.parse(JSON.stringify(PRESETS[r]))};
+const load=r=>{try{const s=localStorage.getItem(KEY+r);if(s){const o=JSON.parse(s);if(o.ver===PRESETS[r].ver)return o}}catch(e){}return JSON.parse(JSON.stringify(PRESETS[r]))};
 const save=()=>{try{localStorage.setItem(KEY+room,JSON.stringify(data))}catch(e){}};
 const push=()=>{hist.push(JSON.stringify(data));if(hist.length>60)hist.shift()};
 data=load(room);data.items.forEach((it,i)=>it.id??=i+1);
@@ -146,7 +146,7 @@ function draw(){
   for(const g of gaps){const m=(g.a+g.b)/2;
    const [tx,ty]=w==='top'?[X(m),Y(0)-t-6]:w==='bottom'?[X(m),Y(L)+t+16]:w==='left'?[X(0)-t-6,Y(m)]:[X(W)+t+6,Y(m)];
    h+=`<text x="${tx}" y="${ty}" font-size="12" fill="currentColor" style="color:var(--mute)" text-anchor="${w==='left'?'end':w==='right'?'start':'middle'}">${esc(g.n)} ${g.b-g.a}</text>`}}
- if(data.zone)h+=`<rect x="${X(0)}" y="${Y(0)}" width="${data.zone.w*S}" height="${data.zone.d*S}" fill="none" stroke="#c8743a" stroke-dasharray="6 5" stroke-width="1.5"/><text x="${X(data.zone.w)-6}" y="${Y(data.zone.d)-6}" text-anchor="end" font-size="12" fill="#c8743a">зона кухни ${data.zone.w} × ${data.zone.d}</text>`;
+ if(data.zone)h+=`<rect x="${X(0)}" y="${Y(0)}" width="${data.zone.w*S}" height="${data.zone.d*S}" fill="none" stroke="#c8743a" stroke-dasharray="6 5" stroke-width="1.5"/><text x="${X(data.zone.w)-8}" y="${Y(data.zone.d*0.55)}" text-anchor="middle" font-size="12" fill="#c8743a" transform="rotate(-90 ${X(data.zone.w)-8} ${Y(data.zone.d*0.55)})">зона кухни ${data.zone.w} × ${data.zone.d}</text>`;
  // items
  for(const it of data.items){const bad=data.items.some(o=>o!==it&&ov(o,it))||it.x<0||it.y<0||it.x+it.w>W+.5||it.y+it.d>L+.5;
   const on=sel===it.id,fs=Math.max(10,Math.min(14,it.w*S/9));
