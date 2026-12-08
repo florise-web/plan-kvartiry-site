@@ -251,10 +251,9 @@ const WALLS_ALL=[
   {x:-25,y:-25,w:305,h:25,k:'wall'},{x:377,y:-25,w:243,h:25,k:'wall'},
   {x:-25,y:670,w:645,h:25,k:'wall'},{x:-25,y:0,w:25,h:670,k:'wall'},{x:595,y:0,w:25,h:670,k:'wall'},
   // ванная (дверь 89–167); снизу слева — карман 60×38 до стены кухни
-  {x:187,y:0,w:11,h:89,k:'wall'},{x:187,y:167,w:11,h:49,k:'wall'},{x:167,y:205,w:31,h:11,k:'wall'},
-  {x:0,y:243,w:60,h:12,k:'wall'},
-  // вентшахта 107×50 между ванной и кухней (4 канала)
-  {x:60,y:205,w:107,h:50,k:'shaft',cells:[[72,216,21,25],[105,216,12,8],[105,235,12,8],[130,216,25,25]]},
+  {x:187,y:0,w:11,h:89,k:'wall'},{x:187,y:167,w:11,h:38,k:'wall'},
+  // шахта — сплошная полоса 50 см во всю ширину ванной, между ванной и кухней
+  {x:0,y:205,w:198,h:50,k:'shaft'},
   // несущая стена кухня | спальня: сверху 12, от 472 до окна 25
   {x:298,y:205,w:12,h:267,k:'wallb'},{x:285,y:472,w:25,h:198,k:'wallb'},{x:285,y:205,w:13,h:11,k:'wall'},
   // дверной проём в спальню 310–396
@@ -273,10 +272,10 @@ const WALLS_ALL=[
   {x:310,y:495,w:285,h:5,k:'curtain',dv:['curtain']}
 ];
 const ROOMS=[
-  {id:'bath',n:'Ванная',sz:'187×205 + карман 60×38',rects:[[0,0,187,205],[0,205,60,38]],lx:140,ly:95,fl:'fl-t'},
+  {id:'bath',n:'Ванная',sz:'187×205',rects:[[0,0,187,205]],lx:140,ly:95,fl:'fl-t'},
   {id:'hall',n:'Прихожая',sz:'210×205',rects:[[198,0,210,205]],lx:303,ly:120,fl:'fl-t'},
   {id:'ward',n:'Гардероб',sz:'175×135',rects:[[420,0,175,135]],lx:507,ly:100,fl:'fl-w2'},
-  {id:'kitchen',n:'Кухня-гостиная',sz:'285×415 (у шахты до 298)',rects:[[0,255,285,415],[167,216,118,39],[285,216,13,256],[198,205,100,11]],lx:150,ly:400,fl:'fl-w'},
+  {id:'kitchen',n:'Кухня-гостиная',sz:'285×415 (у шахты до 298)',rects:[[0,255,285,415],[198,205,100,50],[285,255,13,217]],lx:150,ly:400,fl:'fl-w'},
   {id:'bed',n:'Спальня',sz:'285×280 + ниша 175×70',rects:[[310,216,285,279],[420,145,175,71]],lx:353,ly:470,fl:'fl-w'},
   {id:'study',n:'Кабинет',sz:'285×170',rects:[[310,500,285,170]],lx:503,ly:640,fl:'fl-w2'}
 ];
@@ -856,7 +855,7 @@ function staticSVG(){
 }
 function wallsSVG(){
   let s='';
-  WALLS.forEach(w=>{if(w.k==='shaft'){s+=R(w.x,w.y,w.w,w.h,'wall');(w.cells||[]).forEach(c=>{s+=`<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" fill="url(#hatch)" style="stroke:var(--wall);stroke-width:.6"/>`})}else if(w.k!=='slide')s+=R(w.x,w.y,w.w,w.h,w.k)});
+  WALLS.forEach(w=>{if(w.k==='shaft'){s+=`<pattern id="shaftH" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#b7b6b0"/><rect width="6" height="12" fill="#8e8d86"/></pattern><rect x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" fill="url(#shaftH)" style="stroke:#6f6e68;stroke-width:.8"/><rect x="${w.x+w.w/2-17}" y="${w.y+w.h/2-7}" width="34" height="14" fill="#fff"/><text x="${w.x+w.w/2}" y="${w.y+w.h/2+3}" text-anchor="middle" style="font-size:8px;fill:#22251e;stroke:none">шахта</text>`}else if(w.k!=='slide')s+=R(w.x,w.y,w.w,w.h,w.k)});
   // окна
   s+=R(34,670,185,25,'win')+Ln(34,680,219,680,'ln').replace('"ln"','"win"')+Ln(34,686,219,686).replace('"ln"','"win"');
   s+=R(315,670,280,25,'win')+Ln(315,680,595,680).replace('"ln"','"win"')+Ln(315,686,595,686).replace('"ln"','"win"');
@@ -870,7 +869,7 @@ function wallsSVG(){
   s+=`<line x1="408" y1="59" x2="336" y2="59" class="leaf"/><path d="M408,131 A72,72 0 0 1 336,59" class="door"/>`;
   if(divOf()==="curtain"){let d="M310,497";for(let x=310;x<=595;x+=10)d+=` Q${x+2.5},${(x/10)%2?493:501} ${x+5},497 T${x+10},497`;s+=`<line x1="310" y1="495" x2="595" y2="495" class="dim"/><path d="${d}" fill="none" stroke="var(--wood)" stroke-width="2"/><text x="453" y="508" class="room-a" style="font-size:7px">штора на потолочном карнизе — отодвигается к стене</text>`}
   if(divOf()==="glass")s+=`<line x1="320" y1="503" x2="373" y2="503" class="leaf" style="stroke:var(--glass)"/><line x1="363" y1="506" x2="410" y2="506" class="leaf" style="stroke:var(--glass)"/>`;
-  s+=`<text x="328" y="-36" class="room-a">вход (проём 97)</text><text x="113" y="268" class="room-a" style="font-size:7px">вентшахта</text>`;
+  s+=`<text x="328" y="-36" class="room-a">вход (проём 97)</text>`;
   return s;
 }
 function roomsSVG(){
@@ -880,7 +879,7 @@ function dimsSVG(){
   let s='';
   s+=dimH(0,187,-55,'187 (1870)');s+=dimH(198,408,-55,'210');s+=dimH(420,595,-55,'175 (1750)');
   s+=dimH(0,285,725,'285 (2850)',14);s+=dimH(310,595,725,'285 (2850)',14);
-  s+=dimH(-25,620,-85,'≈ 645 по наружным стенам');s+=dimH(60,167,232,'107');
+  s+=dimH(-25,620,-85,'≈ 645 по наружным стенам');
   s+=dimV(0,205,-55,'205 (2050)');s+=dimV(255,670,-55,'415 (4150)');s+=dimV(205,255,-55,'50 шахта',-9);
   s+=dimV(0,135,663,'135 (1350)',11);s+=dimV(145,495,663,'350',11);s+=dimV(500,670,663,'170',11);s+=dimV(145,670,703,'525 (5230)',11);
   return s;
